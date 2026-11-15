@@ -15,6 +15,7 @@ TDBScan_AsyncMachine<tBlib>::TDBScan_AsyncMachine(
 
 template<class tBlib>
 TDBScan_AsyncMachine<tBlib>::~TDBScan_AsyncMachine() {
+  LOG_DEBUG("TDBScan-machine destruction");
   stop();
 };
 
@@ -38,8 +39,11 @@ void
 TDBScan_AsyncMachine<tBlib>::stop() noexcept {
   LOG_DEBUG("Stop called for TDBScan-machine");
   stop_execution_ = true;
+  input_queue_.close();
+  output_queue_.close();
   if (driving_tread_) {
-    input_queue_.interrupt();  // causes interrupt on input_queue_'s outlet, consumers should resurface by catching IOletClosed
+    LOG_DEBUG("TDBScan-machine still running; stoping");
+    input_queue_.wake_all();  // causes interrupt on input_queue_'s outlet, consumers should resurface by catching IOletClosed
     driving_tread_->join();
     delete driving_tread_;
     driving_tread_ = nullptr;
@@ -58,11 +62,14 @@ TDBScan_AsyncMachine<tBlib>::FeedBlib(const tBlib &b) {
 template<class tBlib>
 void TDBScan_AsyncMachine<tBlib>::Crank() {
   while (!finalize_requested_) {
+    LOG_TRACE("Next iter");
     try {
       //within here there is serialized access
-      algo_.NextBlib(input_queue_.pop([this](){return this->finalize_requested_;}));  //this blocks until a blib actually becomes available on the queue
+      LOG_TRACE("Consume and work next blib");
+      algo_.NextBlib(input_queue_.pop([this](){return this->finalize_requested_ || this->stop_execution_;}));  //this blocks until a blib actually becomes available on the queue
       ++telemetry_.n_blibs_;
-    } catch (common_clib::threadsafe::Interruptable::interrupt_set& i) {
+    } catch (common_clib::threadsafe::Interruptable::cb_interrupt_set& i) {
+      LOG_DEBUG("Resurfacing from interrupt");
       return; //resurfacing, ending thread
     } catch (typename common_clib::threading::InterruptableQueue<tBlib>::IOletClosed& c) {
       // consumption has been interrupted
@@ -74,7 +81,7 @@ void TDBScan_AsyncMachine<tBlib>::Crank() {
       break;
     }
     catch (...) {
-      LOG_FATAL("some other throw")
+      LOG_FATAL("some other throw");
       throw;
     }
 

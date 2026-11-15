@@ -19,8 +19,6 @@ using namespace common_clib::threading;
 
 
 TEST(InterruptableQueue, serial_access) {
-
-
   InterruptableQueue<int> queue;
 
   EXPECT_FALSE(queue.is_closed());
@@ -33,6 +31,7 @@ TEST(InterruptableQueue, serial_access) {
   const int element_1 = ++e_counter;
 
   {
+    auto f = []{return false;};
     // single element
     EXPECT_TRUE(queue.empty());
     EXPECT_NO_THROW(queue.push(element_0));
@@ -40,10 +39,10 @@ TEST(InterruptableQueue, serial_access) {
     EXPECT_EQ(queue.size(), 2);
     EXPECT_FALSE(queue.empty());
     int retrieval;
-    EXPECT_NO_THROW(retrieval = queue.pop());
+    EXPECT_NO_THROW(retrieval = queue.pop(f));
     EXPECT_EQ(queue.size(), 1);
     EXPECT_EQ(retrieval, element_0);  // elements arrive in the right order: FIFO
-    EXPECT_NO_THROW(retrieval = queue.pop());
+    EXPECT_NO_THROW(retrieval = queue.pop(f));
     EXPECT_EQ(queue.size(), 0);
     EXPECT_EQ(retrieval, element_1);  // elements arrive in the right order: FIFO
   }
@@ -62,7 +61,7 @@ TEST(InterruptableQueue, serial_access) {
 }
 
 TEST(InterruptableQueue, serial_access_blocking) {
-
+  auto f = []{return false;};
   int _;
 
   InterruptableQueue<int> queue;
@@ -77,21 +76,21 @@ TEST(InterruptableQueue, serial_access_blocking) {
   EXPECT_TRUE(queue.is_closed());
   EXPECT_NO_THROW(queue.push(42));
   EXPECT_EQ(queue.size(), 2);
-  EXPECT_ANY_THROW(_= queue.pop());
+  EXPECT_ANY_THROW(_= queue.pop(f));
 
   // block the inlet too
   EXPECT_NO_THROW(queue.close_inlet());
   EXPECT_TRUE(queue.is_closed());
   EXPECT_ANY_THROW(queue.push(42));
   EXPECT_EQ(queue.size(), 2);
-  EXPECT_ANY_THROW(_= queue.pop());
+  EXPECT_ANY_THROW(_= queue.pop(f));
 
   //release the outlet
   EXPECT_NO_THROW(queue.reopen_outlet());
   EXPECT_TRUE(queue.is_closed());
   EXPECT_ANY_THROW(queue.push(42));
   EXPECT_EQ(queue.size(), 2);
-  EXPECT_NO_THROW(_= queue.pop());
+  EXPECT_NO_THROW(_= queue.pop(f));
   EXPECT_EQ(queue.size(), 1);
 
   //release the inlet
@@ -99,13 +98,14 @@ TEST(InterruptableQueue, serial_access_blocking) {
   EXPECT_FALSE(queue.is_closed());
   EXPECT_NO_THROW(queue.push(42));
   EXPECT_EQ(queue.size(), 2);
-  EXPECT_NO_THROW(_= queue.pop());
+  EXPECT_NO_THROW(_= queue.pop(f));
   EXPECT_EQ(queue.size(), 1);
 }
 
 TEST(InterruptableQueue, parallel_access) {
   InterruptableQueue<int> q;
   {
+    auto f = []{return false;};
     std::promise<int> p0;
 
     const auto task0 = [&q, &p0]() {

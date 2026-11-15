@@ -69,9 +69,15 @@ class Interrupt {
 class Interruptable {
 public:
   /// we need something that behaves like an exception
-  struct interrupt_set : interrupt_exception {
-    interrupt_set(const char* msg) : interrupt_exception(msg) {};
+  struct cb_interrupt_set : interrupt_exception {
+    cb_interrupt_set(const char* msg) : interrupt_exception(msg) {};
   };
+
+  // raise this when consumption is forced through an internal state
+  struct intern_interrupt_set : interrupt_exception {
+    intern_interrupt_set(const char* msg) : interrupt_exception(msg) {};
+  };
+
 
   /// we need something that behaves like an exception
   struct block_set : interrupt_exception {
@@ -89,7 +95,7 @@ protected:
   virtual void when_setting_block() noexcept {};
   virtual void when_resetting_block() noexcept {};
 protected:
-  virtual void interrupt() noexcept;
+  virtual void wake_all() noexcept;
 protected:
   void set_internal_block() noexcept;
   void reset_internal_block() noexcept;
@@ -125,7 +131,7 @@ void Interrupt<Tclass>::trigger() noexcept {
   assert(referencing_);
   if (blocking_.load())
     return;
-  referencing_->interrupt();
+  referencing_->wake_all();
   blocking_.store(true);
 }
 
@@ -154,7 +160,7 @@ Interruptable::~Interruptable() noexcept {
 
 inline
 void
-Interruptable::interrupt() noexcept {
+Interruptable::wake_all() noexcept {
   cond.notify_all();
 };
 

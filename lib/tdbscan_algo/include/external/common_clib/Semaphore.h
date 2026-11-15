@@ -90,6 +90,8 @@ class Semaphore : public Interruptable {
   // the central counting unit
   std::atomic<unsigned long> counter;
 
+  bool interrupt_set_{false};
+
  public:  // ctor
   Semaphore() noexcept;
 
@@ -112,7 +114,7 @@ class Semaphore : public Interruptable {
    * @note blocking, until there is something to consume; wake can be triggered by
    * @param fkt a function that can be evaluated as a boolean, invoked in `pred` in blocking wait for consumption
    * @throws block_set if the semaphore has been blocked
-   * @throws interrupt_set if in a wakeup the `fkt` evaluated to true
+   * @throws cb_interrupt_set if in a wakeup the `fkt` evaluated to true
    */
   [[maybe_unused]] int consume_one(const std::function<bool()>& fkt = [](){return false;});
 
@@ -137,9 +139,13 @@ class Semaphore : public Interruptable {
   /// toggle from blocked state to free running,
   void reset_block() noexcept;
 
-  /// trigger an interrupt, waking all waiting threads on `consume()`
-  void interrupt() noexcept override;
-  
+  /// waking all waiting threads on `consume()`
+  void wake_all() noexcept override;
+
+  /// trigger an interrupt, waking and resurfacing all threads waiting on consume
+  void interrupt() noexcept;
+
+
   // friend
   friend Interrupt<Semaphore>;
 };

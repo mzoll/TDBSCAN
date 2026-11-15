@@ -233,8 +233,8 @@ InterruptableQueue<Tvalue>::pop(const std::function<bool()>& fkt) {
   if (outlet_.is_closed())
     throw IOletClosed("Outlet is closed");
   try {
-    semaphore_.consume_one(fkt);  // this will block until there is something to consume
-  } catch (threadsafe::Interruptable::interrupt_set& e) {
+    semaphore_.consume_one(fkt);  // this will block until there is something to consume or interrupt called
+  } catch (threadsafe::Interruptable::cb_interrupt_set& e) {
     throw;
   } catch (threadsafe::Interruptable::block_set& e) {
     throw IOletClosed("Outlet has closed");
@@ -364,7 +364,7 @@ InterruptableQueue<Tvalue>::get_outlet_interrupt() const {
 
 template <class Tvalue>
 void InterruptableQueue<Tvalue>::interrupt() const noexcept {
-  semaphore_.interrupt();
+  semaphore_.wake_all();
 }
 
 }  // namespace common_clib::threading

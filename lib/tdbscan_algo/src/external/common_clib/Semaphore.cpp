@@ -19,6 +19,7 @@ Semaphore::Semaphore() noexcept
 void Semaphore::post_one() {
   std::lock_guard lock(mutex);
   ++counter;
+  std::cout << "note" << std::endl;
   cond.notify_one();  // never throws
 }
 
@@ -32,16 +33,25 @@ void Semaphore::post_many(const int n_many) {
 
 int Semaphore::consume_one(const function<bool()>& fkt) {
   if (is_blocked())
-    throw block_set("consumption is interrupted");
+    throw block_set("consumption is blocked");
+  if (fkt())
+    throw cb_interrupt_set("callback interrupt was set");
   std::unique_lock lock(mutex);
   if (counter.load() == 0) {
     //there is nothing to consume yet, enter blocking wait until something becomes available
     cond.wait(lock, [&] {
-      if (fkt())
-        throw interrupt_set("interrupt was set");
-      if (is_blocked())
-        throw block_set("consumption is interrupted");
-      return counter > 0;
+      LOG_TRACE("sem: eval pred condition");
+      if (interrupt_set_) {
+        throw intern_interrupt_set("interrupt was forced");
+      }
+      if (fkt()) {
+        throw cb_interrupt_set("callback interrupt was set");
+      }
+      if (is_blocked()) {
+        throw block_set("consumption is blocked");
+      }
+      LOG_TRACE("sem: counter : {}", counter.load());
+      return counter.load() > 0;
     });
   }
   --counter;
@@ -51,10 +61,10 @@ int Semaphore::consume_one(const function<bool()>& fkt) {
 
 int Semaphore::consume_all() {
   if (is_blocked())
-    throw block_set("consumption is interrupted");
+    throw block_set("consumption is blocked");
   std::lock_guard lock(mutex); //this is blocking until lock can be acquired
   if (is_blocked())
-    throw block_set("consumption is interrupted");
+    throw block_set("consumption is blocked");
   auto rslt = counter.load();
   counter = 0;
   return rslt;
@@ -77,10 +87,15 @@ void Semaphore::reset_block() noexcept {
   reset_internal_block();
 };
 
-void Semaphore::interrupt() noexcept {
-  Interruptable::interrupt();
+void Semaphore::wake_all() noexcept {
+  Interruptable::wake_all();
 };
 
-
+void Semaphore::interrupt() noexcept {
+  interrupt_set_ =true;
+  wake_all();
+  //here must be a noticeable delay, so that all woke up thread got to eval the condition
+  interrupt_set_ =false;
+};
 
 }  // namespace common_clib::threadsafe

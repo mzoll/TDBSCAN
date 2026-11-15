@@ -50,7 +50,6 @@ class TDBScan_AsyncMachine {
   struct Telemetry {
     unsigned int n_blibs_{0};
     unsigned int n_output_clusters_{0};
-
   } telemetry_;
 
 public: // --- THE REAL MACHINERY ---
@@ -72,8 +71,8 @@ public: // --- THE REAL MACHINERY ---
   TDBScan_Algo<tBlib>::BlibSet ObtainCluster();
 
   /**
-   *
-   * @param consume_inputs optionally consume the remainder of inputs; this will block in inputs
+   * Finalize all percolating clusters, effectively ending possible algorithm execution
+   * @param consume_inputs optionally consume the remainder of inputs; this will block any further inputs
    */
   void Finalize(bool consume_inputs = true);
 
@@ -88,7 +87,6 @@ public: // --- THE REAL MACHINERY ---
   void open_inlet() {input_queue_.unblock();};
   void open_outlet() {output_queue_.unblock();}
 
-
   bool inlet_closed() const {return input_queue_.blocked();};
   bool outlet_closed() const {return output_queue_.blocked();};
 
@@ -99,20 +97,21 @@ public:
   ///stop the internal thread
   void stop() noexcept;
 
+  void interrupt_consumers() {output_queue_.wake_all();};
+
 public:
   /**
- * Constructor from a ParameterSet and Connector
- * @param params Collection of Parameters which govern the algorithm
- * @param connector Pointer to a Connector, which facilítates the comparison of hits
- */
+   * Constructor from a ParameterSet and Connector
+   * @param params Collection of Parameters which govern the algorithm
+   * @param connector Pointer to a Connector, which facilítates the comparison of hits
+   */
   TDBScan_AsyncMachine(
     const TDBScan_Algo<tBlib>::TDBScan_ParameterSet &params,
     const TDBScan_Algo<tBlib>::Connector_t *connector);
 
   /**
    * Destructor
-   * hold the internal thread, when started
-   *
+   * stops the internal thread, when started
    */
   ~TDBScan_AsyncMachine();
 };
