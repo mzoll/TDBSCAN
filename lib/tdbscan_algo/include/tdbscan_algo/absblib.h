@@ -22,7 +22,7 @@ namespace tdbscan {
    * @tparam tOrdinate_t an ordinate class, aka a position
    * @tparam tTime_t a timelike class
    */
-template<class tOrdinate_t, class tTime_t> //tOrdinate adheres to Position_t, tTime_t aheres to Time_t
+template<class tOrdinate_t, class tTime_t> //tOrdinate adheres to Position_t, tTime_t adheres to Time_t
 class AbsBlib {
 public:
   using Ordinate_t = tOrdinate_t;
