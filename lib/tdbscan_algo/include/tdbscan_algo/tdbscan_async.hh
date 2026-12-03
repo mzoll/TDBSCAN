@@ -38,12 +38,11 @@ template<class tBlib>
 void
 TDBScan_AsyncMachine<tBlib>::stop() noexcept {
   LOG_DEBUG("Stop called for TDBScan-machine");
-  stop_execution_ = true;
-  input_queue_.close();
-  output_queue_.close();
+  stop_execution_ = true; // TODO: this stopping condition is not correctly propagated to the consume yet
+  input_queue_.close_outlet();  //this should get the driving thread to resurface, by means of the 'cb_condition'
   if (driving_tread_) {
     LOG_DEBUG("TDBScan-machine still running; stoping");
-    input_queue_.wake_all();  // causes interrupt on input_queue_'s outlet, consumers should resurface by catching IOletClosed
+    input_queue_.interrupt();  // causes interrupt on input_queue_'s outlet, consumers should resurface by catching IOletClosed
     driving_tread_->join();
     delete driving_tread_;
     driving_tread_ = nullptr;
@@ -122,11 +121,15 @@ TDBScan_AsyncMachine<tBlib>::Finalize(const bool consume_inputs) {
   close_inlet(); //makes the driving thread resurface and stop
 
   if (consume_inputs) {
+    if (input_queue_.outlet_closed())
+      input_queue_.reopen_outlet();
     for (auto& b : input_queue_.exhaust()) {
       algo_.NextBlib(input_queue_.pop());  //this blocks until a blib actually becomes available on the queue
       ++telemetry_.n_blibs_;
     }
   }
+  input_queue_.close_outlet(); //this
+
   algo_.Finalize();
 
   while (!algo_.concluded_clusters_.empty()) {

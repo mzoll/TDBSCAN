@@ -65,7 +65,7 @@ public: // --- THE REAL MACHINERY ---
   void Crank();
 
   /**
-   * Obtain one output cluster as it becomes available
+   * Obtain one output cluster as it becomes available; this is blocking
    * @return a set of blibs which is a cluster
    */
   TDBScan_Algo<tBlib>::BlibSet ObtainCluster();
@@ -81,8 +81,12 @@ public: // --- THE REAL MACHINERY ---
   // is there more outputs to be had
   bool more_output() const {return !output_queue_.empty();};
 
-  void close_inlet() {input_queue_.close_inlet();};
-  void close_outlet() {output_queue_.close_outlet();}
+  void close_inlet(const bool and_notify = false) {
+    input_queue_.close_inlet(and_notify);
+  };
+  void close_outlet(const bool and_notify = false) {
+    output_queue_.close_outlet(and_notify);
+  }
 
   void open_inlet() {input_queue_.unblock();};
   void open_outlet() {output_queue_.unblock();}

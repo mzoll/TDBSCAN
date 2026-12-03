@@ -17,6 +17,7 @@
 #include <functional>
 #include <mutex>
 #include <queue>
+#include <future>
 
 #include "external/common_clib/Semaphore.h"
 #include "external/common_clib/trivial_logging.h"
@@ -87,11 +88,13 @@ class InterruptableQueue {
     };
 
   public:
-    void close(const std::function<void ()>* cb = nullptr) {
+    void close(const std::function<void ()>* cb = nullptr, bool and_notify = false) {
       closed_=true;
       set_internal_block();
       if (cb)
         (*cb)();
+      if (and_notify)
+        wake_all();
     };
     void open(const std::function<void ()>* cb=nullptr) {
       closed_=false;
@@ -148,6 +151,7 @@ public:
    *    t.join();
    */
   [[nodiscard]] value_type pop(const std::function<bool()>& fkt = [](){return false;});
+
   /**
    * get all the entries that are currently on the queue
    * @exception IOletClosed thrown when the outlet has been closed
@@ -160,11 +164,11 @@ public:
   [[nodiscard]] bool empty() const noexcept;
 
   /// block the queue, all waiting calls will surface by throwing
-  void close() noexcept;
-  /// block the queue, all waiting calls will surface by throwing
-  void close_inlet() noexcept;
-  /// block the queue, all waiting calls will surface by throwing
-  void close_outlet() noexcept;
+  void close(bool and_notify = false) noexcept;
+  /// block the queue at the inlet, all waiting calls (to push) will surface by throwing
+  void close_inlet(bool and_notify = false) noexcept;
+  /// block the queue at the output, all waiting calls (to consume) will surface by throwing
+  void close_outlet(bool and_notify = false) noexcept;
 
   /** probe if queue has closed inlet or outlet
    * @return true if closed
@@ -292,24 +296,24 @@ bool InterruptableQueue<Tvalue>::empty() const noexcept {
 }
 
 template <class Tvalue>
-void InterruptableQueue<Tvalue>::close() noexcept {
+void InterruptableQueue<Tvalue>::close(const bool and_notify) noexcept {
   // triggering the interrupt wakes up all waiting threads with an exception
-  close_inlet();
-  close_outlet();
+  close_inlet(and_notify);
+  close_outlet(and_notify);
 }
 
 template <class Tvalue>
-void InterruptableQueue<Tvalue>::close_inlet() noexcept {
+void InterruptableQueue<Tvalue>::close_inlet(const bool and_notify) noexcept {
   // triggering the interrupt wakes up all waiting threads with an exception
   std::lock_guard lock(mutex_);
-  inlet_.close();
+  inlet_.close(nullptr, and_notify);
 }
 
 template <class Tvalue>
-void InterruptableQueue<Tvalue>::close_outlet() noexcept {
+void InterruptableQueue<Tvalue>::close_outlet(const bool and_notify) noexcept {
   // triggering the interrupt wakes up all waiting threads with an exception
   std::lock_guard lock(mutex_);
-  outlet_.close();
+  outlet_.close(nullptr, and_notify);
   semaphore_.set_block();  //TODO, do we need to absorb this in into outlet?
 }
 
