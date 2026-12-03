@@ -2,109 +2,112 @@
 // Created by mzoll on 31/08/2026.
 //
 
-#include <set>
+
+#include <condition_variable>
+#include <thread>
 #include <iostream>
-#include <list>
+#include <atomic>
+#include <mutex>
+#include <functional>
 
-#include "tdbscan_algo/common_defs.h"
+#include <chrono>
+using namespace std::chrono_literals;
 
-// using namespace tdbscan_algo;
 using namespace std;
 
-class AbsBase_t {
-  virtual int getData() const = 0;
+
+struct ConsumptionEnded : std::runtime_error {
+  ConsumptionEnded() : std::runtime_error("ConsumptionEnded") {};
 };
 
-class Base_t {
+class Sem {
 public:
-  const int data_{42};
-  int getData() const { return data_; };
+  condition_variable cond;
+private:
+  std::atomic<int> counter{4};
+  std::mutex mtx;
+public:
+  bool end_consumption{false};
+public:
+  int consume(std::function<void()> fkt, std::chrono::duration<int> timeout = std::chrono::seconds(1)) {
+    cout << "Consume requested: " << counter.load() << endl;
+    if (end_consumption)
+      throw std::runtime_error("consumption is interrupted");
+    std::unique_lock<mutex> lock(mtx);
+    if (counter.load() == 0) {
+      //cond.wait(lock,[&] {
+      cond.wait_for(lock, timeout, [&] {
+        cout << "inner predicate" <<endl;
+        if (end_consumption)
+          throw ConsumptionEnded();
+        fkt();
+        return counter > 0;
+      });
+      cout << "Thinking there is something to consume" << endl;
+    }
+
+  cout << "Ready to consume; counter : " << counter.load() << endl;;
+  --counter;
+  if (counter.load() < 0)
+    throw std::logic_error("Counter is negative !!! ");
+  return 1;
+  }
 };
 
-class Derived_t : public Base_t {
-public:
-  const int more_data{0};
-};
 
-
-template<class t_type>
-class Functional_Base {
-protected:
-  const bool hidden_prop_;
-
-public:
-  Functional_Base(bool invert = false) : hidden_prop_(invert) {};
-
-  virtual ~Functional_Base() = default;
-
-  [[nodiscard]] virtual bool eval(t_type a) const = 0;
-};
-
-
-class Functional_A_ : public Functional_Base<Base_t> {
-public:
-  Functional_A_() : Functional_Base(false) {};
-  [[nodiscard]] bool eval(const Base_t a) const override { return a.data_ == 42; };
-};
-
-class Functional_A : public Functional_A_, public Functional_Base<Derived_t> {
-public:
-  Functional_A() : Functional_A_(), Functional_Base<Derived_t>(Functional_A_::hidden_prop_) {};
-  bool eval(const Derived_t a) const { return Functional_A_::eval(static_cast<Base_t>(a)); };
-};
-
-class Functional_B_ : public Functional_Base<Base_t> {
-public:
-  Functional_B_() : Functional_Base(false) {};
-  [[nodiscard]] bool eval(const Base_t a) const override { return hidden_prop_ ^ a.data_ % 2 == 0; };
-};
-
-class Functional_B : public Functional_B_, public Functional_Base<Derived_t> {
-public:
-  Functional_B() : Functional_B_(), Functional_Base<Derived_t>(Functional_B_::hidden_prop_) {};
-  bool eval(const Derived_t a) const { return Functional_B_::eval(static_cast<Base_t>(a)); };
-};
-
-//-----------------------------------------------------------------
-
-//---------------------------------------------
-
-// template <>
-// class Functional_Base<Base_t> {
-// public:
-//   bool eval(const Base_t a) const { return a.data_ == 42;};
-// };
-//
-// template <>
-// class Functional_Base<Derived_t> : public Functional_Base<Base_t> {};
-//
-// using Functional = Functional_Base<Derived_t>;
-//
-//
-//
-
-
-template<class t_type>
-class Host {
-public:
-  const Functional_Base<t_type> *fkt_ptr_;
-  explicit Host(const Functional_Base<t_type> *fkt_ptr) : fkt_ptr_(fkt_ptr) {};
-
-  t_type eval(const t_type a) const {
-    if (!fkt_ptr_->eval(a))
-      throw 1;
-    return a;
-  };
+struct Disruption : std::runtime_error {
+  Disruption() : std::runtime_error("Disruption") {};
 };
 
 
 int main() {
-  auto fkt = new Functional_A();
-  Derived_t d;
+  Sem sem;
 
-  auto h = Host<Derived_t>(fkt);
+  bool is_disrupted{false};
 
-  //return h.eval(d).more_data;
+  // auto disruption = [&]() {
+  //   cout << "probing disruption" << endl;
+  //   if (is_disrupted) {
+  //     cout << "throwing disruption" << endl;
+  //     throw Disruption();
+  //   }
+  // };
 
-  return true ^ (1 == 1);
+  auto disruption = []() {
+    static int count_down = 4;
+    cout << "probing disruption" << endl;
+    if (count_down <= 0) {
+      cout << "throwing disruption" << endl;
+      throw Disruption();
+    }
+    --count_down;
+  };
+
+  thread t0([&]() {
+    while (true) {
+      try{
+        cout << ">> Consume One" <<endl;
+        sem.consume(disruption, std::chrono::seconds(1));
+        cout << "<< Consumed One" <<endl;
+      }
+      catch (ConsumptionEnded& e) {
+        cout << "resurfacing: internal" <<endl;
+        break;
+      }
+      catch (Disruption& e) {
+        cout << "resurfacing: disruption" <<endl;
+        break;
+      }
+    }
+  });
+
+  std::this_thread::sleep_for(3s);
+  //cout << " xxx trigger" <<endl;
+  //is_disrupted = true;
+  //sem.is_blocked = true;
+  //sem.cond.notify_all();
+
+  t0.join();
+
+  return 0;
 }
