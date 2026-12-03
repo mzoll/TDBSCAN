@@ -3,7 +3,7 @@ TDBSCAN: Temporal Density-Based Spatial Clustering for Applications with Noise
 ![image](./docs/resources/tdbscan_logo_white_1280x640.svg)
 
 # Introduction
-TDBScan is an portable algorithm that allows the identification of clusters of causally connected blibs, commonly referred 
+TDBScan is a portable algorithm that allows the identification of clusters of causally connected blibs, commonly referred 
 to as Signal, in a sea of other quasi-randomly occurring blibs, commonly referred to as noise, which do not share a common
 generation process, aka do not stem from the same source.
 
@@ -37,7 +37,7 @@ causing a **triggering** of the detection-readout where no signal source had bee
 In some scientific experiments noise can be the dominant part of subdetector-triggers. The first step is always to 
 discriminate noise at the level of the subdetector itself. But the possibilities for this are limited, as most often
 the detector triggers caused by (irreducible) noise and those caused by actual signal are inherently the same. 
-Thus effective ways to further supress noise, and identify those incidents in time, where an actual signal source was
+Thus, effective ways to further supress noise, and identify those incidents in time, where an actual signal source was
 present in the whole of the detector assembly, and rejecting all other noise triggers, is the next step in the process.
 
 TDBScan can do just that. By bottom-up modeling the properties of the physical signal source, its 
@@ -79,7 +79,7 @@ actual signal by a factor 1000 <span style="color: red;"> (from the top of my he
 The original algorithm employed with the IceCube project has emerged around 2011, but was then further developed and refined 
 until 2015 into the project _IceHive_ for the specific application with IceCube data structures. 
 
-Revisiting past work in August and September of 2026, the algorithmic portion of the _IceHive_ project was broken out, and rethought and finally code 
+Revisiting past work in August and September 2026, the algorithmic portion of the _IceHive_ project was broken out, and rethought and finally code 
 completely rewritten into what this project comprises. This allowed to make the algorithm more transparent in its working 
 principle in code and generalize the framework for application in general data analysis of time-series.
 
@@ -114,13 +114,13 @@ causal connections with blibs already in the cluster must be found. Only those b
 described by a permitted time-window $t_{\text{evid}}$, are considered for this criterion.  
 If the evidence reaches the required limit the blib is effectively added to the cluster.
 
-As clusters in their early development (seeding), the so called **emerging** clusters, with less blibs then $m_{\text{evid}}-1$ cannot fulfil this criterion,
+As clusters in their early development (seeding), the so-called **emerging** clusters, with less blibs then $m_{\text{evid}}-1$ cannot fulfil this criterion,
 a different but somewhat stronger criterion is applied requiring that all blibs are causally connected to the new blib. 
-As more blibs are added, an previously emerging cluster eventually becomes an **active** cluster once its multiplicity 
+As more blibs are added, a previously emerging cluster eventually becomes an **active** cluster once its multiplicity 
 reaches the nominally required $m_{\text{evid}}$ blibs.
 
 The time-window requirement results in that only the most recent blibs participate in the evaluation if a new blib should be added. 
-In an abstract view this means that all blibs which are within this time-window form, the so called **active volume** in the complex space formed
+In an abstract view this means that all blibs which are within this time-window form, the so-called **active volume** in the complex space formed
 by varying variable time and ordinate. The morphology of this active volume exerted by its constituents and how the next blib relates to it, 
 forms the driving principle for the further growth of any cluster.
 Once having added a blib to a cluster it itself will be part of that active volume and influence its morphology when checking the next upcoming future blib.
@@ -169,11 +169,11 @@ The code has been written, so that there is no fixed definition of a Blib, so th
 Any Object can act as a Blib as long as it can provide the following traits:
 * It needs a Time defined, that is retrievable: ``::getTime()``
 * In comparison to another Blib, their difference in time needs to be defined: ``::timeTo(other)``
-* It needs a Ordinate defined, that is retrievable: ``getOrdinate()``
+* It needs an Ordinate defined, that is retrievable: ``getOrdinate()``
 * In comparison to another Blib, their distance given by their ordinates needs to be defined: ``::distanceTo(other)``
 * Objects need to be id-comparable ``::operator==(other)``, as well as ordered ``::operator<(other)``  
 
-Objects for Time and Ordinate themselves also need to be well defined in the mathematical sense, for example are well structured, ordered and so on.
+Objects for Time and Ordinate themselves also need to be well-defined in the mathematical sense, for example are well-structured, ordered and so on.
 There are abstract base classes provided which can be extended to the exact use-case at hand. However, most standard variable types (``int``, ``double``, ...),
 already serve well as prototypes to construct these properties for simple cases of Time and Ordinate classes.
 Blibs are provided through an abstract Proto-class as well.
@@ -183,7 +183,7 @@ To Provide some head-start the most common and generalized use-case classes are 
 * ``Position1d``: scalar (floating-point) ordinate-like object with double precision, differences also represented by a double.
 * ``Position3d``: 3-tuple of x,y,z with double precision, the difference being the scalar-(dot)-product; in earnest the 3 vector known from school mathematics.
 
-Also they combine in to the Blib classes
+Also, they combine in to the Blib classes
 * ``ScalarBlib``: ``ScalarTime`` and ``Postion1d`` form a very simple formulation of a Blib
 * ``Blib3d``: ``ScalarTime`` and ``Position3d`` form a very relatable real-world formulation of a Blib; this forms what 
   is oftimes called the 4-component space-time vector in physics.
@@ -200,19 +200,19 @@ algorithm is to cluster signal blibs together and discriminate noise blibs from 
 As described in the driving principle of the algorithm the inclusion of further blibs into a preexisting cluster requires
 the connector to allow the positive evaluation of at least $m$ blibs already included in the cluster with a future next blib 
 that is also to be included. We have also seen that only blibs in the time-windows $t_{\text{evid}}$ before this furture blib
-are elibible for such evaluation. We will however see, that these two restirctions of $m$ and $t_{\text{evid}}$ which are enforced on 
+are eligible for such evaluation. We will however see, that these two restrictions of $m$ and $t_{\text{evid}}$ which are enforced on 
 the algorithmic level can as well as be enforced by the Connector itself.  
 
 So the problem of constructing the optimal Connector can rather be formulated as:
 'Starting from a future blib ($b^{\dagger}$) which is generated from a signal source, looking into the past, what would have been the morphology 
 of previous blibs ($b$) that stem from the same signal source'.
-Thus the problem is inverted in time or in its cause and consequence.
+Thus, the problem is inverted in time or in its cause and consequence.
 
 ### Inversion time to construct Connector
 
 As a guiding principle it is always good to put some guard rails to the problem first and analyze in the vicinity of what is known, rather than to
 venture too far with the need to extrapolate.
-We will thus just do that by limiting the Connector in space and time seperatly to limit the space and time search volume for these past blibs. The
+We will thus just do that by limiting the Connector in space and time separately to limit the space and time search volume for these past blibs. The
 easiest constructed restrictions are to limit the distances in each:
      $$ t|b^{\dagger} - t|b = T \leq T_{\text{max}} $$ and $$ abs(\vec{o}|b^{\dagger} - \vec{o}|b) = D \leq D_{\text{max}} $$ 
 This simplest of all Connectors can already suffice for many problems where signal clusters are plentiful in blibs and dense.
@@ -226,15 +226,15 @@ Holding different sets for $I$ and $K$ for different modes of propagation is key
 thus combine it with the limitations of the first paragraph is very good idea because in almost all real-life the further a propagation lasts, 
 the more uncertain one becomes. If a post-ex modeling of the signal source requires it, even more complex terms can be introduced. 
 
-While the above are just a simple motivation the underlaying physical and mathematical properties of the Signal generation process can be very complex.
-However the first step will always be to decompose the different modes of propagation and then tighten parameters until the performance is satisfactory.
+While the above are just a simple motivation the underlying physical and mathematical properties of the Signal generation process can be very complex.
+However, the first step will always be to decompose the different modes of propagation and then tighten parameters until the performance is satisfactory.
 
 ### Relation to real-life scenarios
 
-To give a practical example, the progenitor algorithm IceHive was conceived to identify those Hits which where caused by an neutrino
+To give a practical example, the progenitor algorithm IceHive was conceived to identify those Hits which where caused by a neutrino
 particle undergoing interaction in or in the vicinity of the detector. In the case of the interaction type for neutrinos converting into a super-luminous
 muon, the muon would traverse the detector volume at approximately light-speed. At its trajectorial tip the muon sends out light particles, photons, 
-at a specific angle. Together with photons which where emitted at previous points in time, this forms a light front in the shape of an hollow 
+at a specific angle. Together with photons which where emitted at previous points in time, this forms a light front in the shape of a hollow 
 arrow head moving through the detector volume, the so-called _Cherenkov cone_.
 
 Emitted photons are additionally subject to scattering and diffusion processes in the detection volume ice. This leads to deflection and absorption, 
@@ -246,15 +246,15 @@ and hitting one of the instruments (_delayed hit_). Factually, as the instrument
 deflected first in order for any chance of detection.
 
 Now, when composing a Connector for this problem one first has to disentangle particle propagation from photon propagation and diffusion.
-Particle propagation, which happens at lightspeed, would govern the causal connection of those _direct hits_ close to the tip of the arrow head and little unknowns. Thus a connector
-would have $I$ set to lightspeed $c$ and $K$ very restrictive. Photon propagation, happening at a different characteristic speed $c_n$, which is the lightspeed in medium ($R_{\text{ice}} \approx 1.3)
-can because of the uncertainty of stochastic scattering processed not be so restrictive. Also as absorption effectively causes the process to have limited reach. A natural joice in a connector would thus be:
+Particle propagation, which happens at light-speed, would govern the causal connection of those _direct hits_ close to the tip of the arrow head and little unknowns. Thus, a connector
+would have $I$ set to light-speed $c$ and $K$ very restrictive. Photon propagation, happening at a different characteristic speed $c_n$, which is the light-speed in medium ($R_{\text{ice}} \approx 1.3)
+can because of the uncertainty of stochastic scattering processed not be so restrictive. Also as absorption effectively causes the process to have limited reach. A natural choice in a connector would thus be:
 $I$ set to $c_n = c/ $R_{\text{ice}}$, $K$ set fairly loose, and  $D_{\text{max}}$ set to something indicating the reach of photons, aka one absorption length in ice.  
 
 ### Domains and Modifiers
 
 While construction of Connectors from modeling principles or physical laws is a good starting point for the general behavior of things, it was found that real-life applications
-come with their own challenges. For example there might be different domains present in the underlaying fabric that governs the generation process of the blibs in the first place.
+come with their own challenges. For example there might be different domains present in the underlying fabric that governs the generation process of the blibs in the first place.
 These domains will be seen in the blibs and post-ex knowledge through the fact that blibs on some ordinates are more or less likely to connect with other blibs. This means that one 
 set of Connector parameters might not be suitable for all domains. 
 
