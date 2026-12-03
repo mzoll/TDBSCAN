@@ -19,7 +19,6 @@ Semaphore::Semaphore() noexcept
 void Semaphore::post_one() {
   std::lock_guard lock(mutex);
   ++counter;
-  std::cout << "note" << std::endl;
   cond.notify_one();  // never throws
 }
 
