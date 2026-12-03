@@ -9,20 +9,23 @@
 #include <thread>
 #include <utility>
 
+#include "external/common_clib/Semaphore.h"
+
 namespace exasync {
 
 using namespace std;
 using namespace exasync;
 using namespace tdbscan;
+using namespace common_clib;
 
 
 /**
  * A prototype for threaded things
+ *
+ * Pass this class a work-task upon construction.
  */
 class threaded {
-  mutable std::thread* thread_;
-  bool should_run_{false};
-  const int spurious_wakeup_time_ms_;
+  mutable std::thread* thread_{nullptr};
 
   mutable struct Telemetry {
     unsigned int n_processed{0};
@@ -30,17 +33,38 @@ class threaded {
   } telemetry_;
 
 protected:
+  //controls if execution should end
+  bool should_run_{false};
+
+  //needs to be overwritten
   virtual void worktask() const = 0;
 private:
-  void worktask_with_telemetry() const { this->worktask() ; ++telemetry_.n_processed; };
+  void workflow_with_telemetry() const {
+    while (should_run_) {
+      try {
+        this->worktask();  // potentially blocking
+      } catch (const threadsafe::Interruptable::cb_interrupt_set& e) {
+        if (not should_run_) //this is a legal exit
+          return;
+        throw;
+      } catch (const threadsafe::Interruptable::block_set& e) {
+        if (not should_run_) //this is a legal exit
+          return;
+        throw;
+      }
+      ++telemetry_.n_processed;
+    }
+  };
 
 public:
-  threaded(const int spurious_wakeup_time_ms = 1000) : spurious_wakeup_time_ms_(spurious_wakeup_time_ms) {};
-  ~threaded() {stop();}
+  ~threaded() {
+    LOG_ERROR("xxxx stopping");
+    stop();
+  }
 
   void start() {
     should_run_ = true;
-    thread_ = new std::thread(&threaded::worktask_with_telemetry, this);
+    thread_ = new std::thread(&threaded::workflow_with_telemetry, this);
   };
 
   void stop() {

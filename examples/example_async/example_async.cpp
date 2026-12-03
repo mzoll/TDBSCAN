@@ -49,8 +49,10 @@ int main(int argc, char **argv) {
   struct feeder_task {
     const Generator* gen_ptr_;
     TDBScan_AsyncMachine<ScalarBlib>* const machine_ptr_;
+
     feeder_task(const Generator* gen_ptr, TDBScan_AsyncMachine<ScalarBlib>* machine_ptr)
     : gen_ptr_(gen_ptr), machine_ptr_(machine_ptr) {};
+
     void operator()() const {machine_ptr_->FeedBlib(gen_ptr_->next());}
   } _feeder_task(&gen, &machine);
 
@@ -59,35 +61,57 @@ int main(int argc, char **argv) {
   auto consumer_task = [&machine]() {
     machine.ObtainCluster();
   };
+  // Consumer consumerA(consumer_task), consumerB(consumer_task);
 
-  Consumer consumerA(consumer_task), consumerB(consumer_task);
+
+
   LOG_FATAL("Consume init");
+
+  struct ExactConsumer : public Consumer {
+    TDBScan_AsyncMachine<ScalarBlib>* const machine_ptr_;
+
+    ExactConsumer(TDBScan_AsyncMachine<ScalarBlib>* const machine_ptr)
+    : machine_ptr_(machine_ptr), Consumer([this](){this->machine_ptr_->ObtainCluster(); }) {};
+
+    virtual ~ExactConsumer() {
+      should_run_ = false;
+      // FIXME: here a disruption for processing must be sent to the working thread
+      //machine_ptr_->outlet.interrupt();
+      Consumer::stop();
+    }
+
+  };
+
+
   std::this_thread::sleep_for(1s);
-  //starting all parts of the machine
+
+  // --- starting all parts of the machine
   machine.start();
   // consumerA.start();
   // consumerB.start();
-  // feeder.start();
-  //
-  // std::this_thread::sleep_for(1s);
-  // LOG_INFO("Feeder stopping");
-  // feeder.stop();
-  // std::this_thread::sleep_for(1s);
-  // LOG_INFO("Machine stopping");
-  //machine.stop();
-  // LOG_INFO("Finalizing Machine");
-  // machine.Finalize();
+
+  // --- staring the feeder and feeding blibs for 1s
+  feeder.start();
+  std::this_thread::sleep_for(1s);
+  LOG_INFO("*** Feeder stopping");
+  feeder.stop();
+
+  std::this_thread::sleep_for(2s);
+  LOG_INFO("*** Machine stopping");
+  machine.stop();
+  LOG_INFO("*** Finalizing Machine");
+  machine.Finalize();
+  LOG_INFO("*** Finalized Machine");
   //
   // consumerA.stop(); //does not surface!
   // consumerB.stop(); //does not surface!
 
   std::this_thread::sleep_for(1s);
-  LOG_INFO("Closing outlet")
-  //machine.close_inlet();
-  //machine.close_outlet();  //<<< dies here
+  //LOG_INFO("Closing outlet")
+  //machine.close_inlet(false);
+  //machine.close_outlet(true);  //<<< dies here
 
   //shutdown of all parts by destructor
   // destruction is in inverse order of creation
   LOG_INFO("Destruction")
-
 }
