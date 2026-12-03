@@ -44,7 +44,7 @@ public:
   operator double() const;
 
   //assignment operator
-  ScalarTime_t &operator=(const double rhs);
+  ScalarTime_t &operator=(double rhs);
 
   static constexpr double min() { return -std::numeric_limits<double>::infinity(); };
   static constexpr double max() { return std::numeric_limits<double>::infinity(); };

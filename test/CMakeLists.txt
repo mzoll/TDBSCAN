@@ -66,11 +66,21 @@ target_link_libraries(test_tdbscan_algo
         GTest::gtest_main
 )
 
+#-----------------------------
+add_executable(test_tdbscan_async
+        tdbscan_algo/test_tdbscan_async.cpp
+)
+target_link_libraries(test_tdbscan_async
+        PRIVATE tdbscan_algo
+        GTest::gtest_main
+)
+
 
 gtest_discover_tests(test_common_defs)
 gtest_discover_tests(test_common_blibs)
 gtest_discover_tests(test_connector)
 gtest_discover_tests(test_tdbcluster)
 gtest_discover_tests(test_tdbscan_algo)
+gtest_discover_tests(test_tdbscan_async)
 
 add_subdirectory(common_clib)
