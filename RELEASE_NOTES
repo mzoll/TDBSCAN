@@ -1,14 +1,13 @@
 #
-# $Id: RELEASE_NOTES 146977 2016-06-07 13:29:26Z mzoll $
+# RELEASE_NOTES$
 #
 # ProjectName: TDBSCAN
-# Maintainer: Marcel Zoll (marcel.zoll.physics@gmail.com)
+# Maintainer: mzoll (marcel.zoll.physics@gmail.com)
 #
 
 180924 mzoll    (marcel.zoll.physics@gmail.com)
 ------------------------------------------------------
 * A copy of IceHiveZ and ToolsZ; rip out their heart and reassemble
-
 
 260801 mzoll    (marcel.zoll.physics@gmail.com)
 ------------------------------------------------------
@@ -24,3 +23,10 @@
 * Added License: GNU GPLv3.0
 * project is getting in shape.
 
+261203 mzoll    (marcel.zoll.physics@gmail.com)
+------------------------------------------------------
+* Add a _algo-machine_ that is running the algorithm asynchronously.
+
+261205 mzoll    (marcel.zoll.physics@gmail.com)
+------------------------------------------------------
+* Overhaul documentation.
