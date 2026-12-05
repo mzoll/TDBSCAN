@@ -177,12 +177,23 @@ private:
 /**
 * An Ordinate with three continuous components
 */
-class ContPos3d final : public Position3d<double, double> {
+class ContPos3d final : public Position3d<double, double>, public ContOrdinate {
   friend
   std::ostream &operator<<(std::ostream &os, const ContPos3d &p3d);
 public:
   ContPos3d(const double xord, const double yord, const double zord) : Position3d(xord, yord, zord) {};
 };
+
+/**
+* A discrete Ordinate with three components
+*/
+class DiscretePos3d final : public Position3d<int, int>, public DiscreteOrdinate {
+  friend
+  std::ostream &operator<<(std::ostream &os, const ContPos3d &p3d);
+public:
+  DiscretePos3d(const int xord, const int yord, const int zord) : Position3d(xord, yord, zord) {};
+};
+
 } //namespace tdbscan
 
 #include "common_defs.hh"
