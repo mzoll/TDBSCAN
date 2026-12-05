@@ -109,11 +109,22 @@ private:
 /**
 * An Ordinate with a single continuous component
 */
-class ContPos1d final : public Position1d<double, double> {
+class ContPos1d final : public Position1d<double, double>, public ContOrdinate {
   friend
   std::ostream &operator<<(std::ostream &os, const ContPos1d &p1d);
 public:
   ContPos1d(const double value) : Position1d(value) {};
+};
+
+
+/**
+* An Ordinate with a single discrete component
+*/
+class DiscretePos1d final : public Position1d<int, int>, public DiscreteOrdinate {
+  friend
+  std::ostream &operator<<(std::ostream &os, const ContPos1d &p1d);
+public:
+  DiscretePos1d(const int value) : Position1d(value) {};
 };
 
 // =================== Ordinate3d =====================

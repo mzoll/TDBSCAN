@@ -48,6 +48,28 @@ public:
   [[nodiscard]]
   Distance_t distance(const Ordinate_t &other) const;
 };
+
+/// a Mixin that can be used to indicate the discrete nature of the ordinate (which could allow optimizations)
+struct Ordinate_mixin {
+  Ordinate_mixin(bool is_discrete) : is_discrete_(is_discrete);
+  bool is_discrete_;
+};
+
+/**
+ * Mixin for continuous Ordinates
+ * An Ordinate is continuous if *any* of its components is continuous.
+ */
+struct ContOrdinate : Ordinate_mixin {
+  ContOrdinate() : Ordinate_mixin(false) {};
+};
+
+/**
+ * Mixin for discrete Ordinates
+ * An Ordinate is discrete if *all* of its components is discrete.
+ */
+struct DiscreteOrdinate : Ordinate_mixin {
+  DiscreteOrdinate() : Ordinate_mixin(true) {};
+};
 }
 
 
