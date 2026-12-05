@@ -22,7 +22,7 @@ We will later see that for example the Ordinate can be in the shape of a 3d-vect
 to applications in the real world. It might, however, also be something more complex with a variety of variables:
 continuous, discrete or even categorical. The better one understands the relations and mechanisms governing these variables and also their evolvement in time, 
 the better one will be able to the set appropriate parameters for the algorithm. In last consequence the better one is able to describe and model 
-the mechanism driving the creation of said blibs as being caused by the _Signal_ source, one can really make the algorithm excell.
+the mechanism driving the creation of said blibs as being caused by the _Signal_ source, one can really make the algorithm excel.
 
 The algorithm can be applied with a fixed set of blibs fed to it, or can be run in a continuous mode feeding it new blibs bite for bite 
 as they become available in real-time.
@@ -34,7 +34,7 @@ of the monotonic continuous variable time, it is able to run very effectively th
 ## Applications of T-DBSCAN
 <a id="applications"></a>
 As a theoretical problem setting, and very similar to its namesake, the algorithm can be applied in order to cluster blibs in fixed
-size datasets, which are either artificially constructed or already are an abstraction themselves: a vector of blibs is fed to the algorithm an a set of clusters is returned.
+size datasets, which are either artificially constructed or already are an abstraction themselves: a vector of blibs is fed to the algorithm and a set of clusters is returned.
 
 But the algorithm has also very real applications in real-life problems: 
 One of the most prominent are segmented scientific instruments, **detectors**, which continuously monitor
@@ -48,7 +48,7 @@ causing a **triggering** of the detection-readout where no signal source had bee
 In some scientific experiments noise can be the dominant part of subdetector-triggers. The first step is always to 
 discriminate noise at the level of the subdetector itself. But the possibilities for this are limited, as most often
 the detector triggers caused by (irreducible) noise and those caused by actual signal are inherently the same. 
-Thus, effective ways to further supress noise, and identify those incidents in time, where an actual signal source was
+Thus, effective ways to further suppress noise, and identify those incidents in time, where an actual signal source was
 present in the whole of the detector assembly, and rejecting all other noise triggers, is the next step in the process.
 
 TDBScan can do just that. By bottom-up modeling the properties of the physical signal source, its 

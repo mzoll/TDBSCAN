@@ -6,17 +6,19 @@
 ## Contents
   * [First Steps](#steps)
   * [Relating your data points](#relating-data)
+  * [Create Connector Object](#connector-obj)
   * [Create Algorithm Object](#algorithm-obj)
   * [Execution](#execution)
 <!-- endToc -->
 
 ## First Steps
 <a id="steps"></a>
-Having tied in TDBSCAN with your own project via Cmake or any other tooling of your preferences, using the algorithm should be simple and is performed in 3 easy steps:
+Having tied TDBSCAN in with your own project via Cmake or any other tooling, using the algorithm should be simple and is performed in 3 easy steps:
 
-1. Express your data point as Blib objects. This can be done by either creating native Blib objects, creating Blib objects referencing to your data or by extending your data class to Blib-objects.
-2. Configure and create the algorithm object.
-3. Process your data points through the algorithm and receive the clusters.
+   1. Express your data point as Blib objects. This can be done by either creating native Blib objects, creating Blib objects referencing to your data or by extending your data class to Blib-objects.
+   2. Define your connector.
+   3. Configure and create the algorithm object.
+   4. Process your data points through the algorithm and receive the clusters.
 
 NOTE: The code below is just exemplary, indicative and in no way not complete. For an complete example please have a look at the dedicated examples in the respective folder.
 
@@ -95,31 +97,52 @@ or make the blib just reference the Data object and plump and ducttape the inter
     }
 
 
-## 2. Create Algorithm Object
-<a id="algorithm-obj"></a>
-Create the algorithm object:
+## 2. The Connector object
+<a id="connector-obj"></a>
+Define the _Connector_ object:
 
     //define a connector; Domain knowledge goes in here
-    class DistanceLimiter : public ConnectorSingle<MyBlib> {
-        // TODO: implement interface
-    }
+    struct DistanceLimiter : public ConnectorSingle<MyBlib> {
+        MyBlib::Ordinate_t::Distance_t maxDist_;
+        //simple constructor
+        DistanceLimiter(const MyBlib::Ordinate_t::Distance_t maxDistance)
+        //the evaluation
+        bool eval(const MyBlib &lhs, const MyBlib &rhs) const {
+            return std::fabs(lhs.distanceTo(rhs)) <= maxDist_;
+        };
+        // TODO: implement rest of interface
+    } 
+
+and create the instance:
+    
+    DistanceLimiter limcon(5);
+
+
+## 3. Create Algorithm Object
+<a id="algorithm-obj"></a>
+Create the algorithm parameter object and configure it:
 
     //define algorthm parameters
     TDBScan_Algo<MyBlib>::TDBScan_ParameterSet params;
     params.multiplicity = 4;
-    params.multiplicityTimeWindow = 6.; //internally converted into MyBlib<..., tTime>::tTime::Time_t
-    params.emergenceTimeWindow = 2.; //internally converted into MyBlib<..., tTime>::tTime::Time_t
-    params.earlyMergeMultiplicityRatio = 1.; //ZeroOne: it is a ratio
-    params.lateMergeOverlapRatio = 1.; //ZeroOne: it is a ratio
+    params.multiplicityTimeWindow = 6.;
+    params.emergenceTimeWindow = 2.;
+    params.earlyMergeMultiplicityRatio = 1.;
+    params.lateMergeOverlapRatio = 1.;
+
+Create the algorithm object
 
     auto my_algo = TDBScan_Algo<MyBlib>(params, limcon);
 
 
-## 3. Execution
+## 4. Execution
 <a id="execution"></a>
-    // create 100 DataPoints and store in a vector 
+Now the algorithm can be executed on your data
+
+    // create 100 DataPoints and stored in a vector 
     std::vector<MyBlib> input
-    for (int i=0, i<1000, i++) {input.push_back(MyBlib(i, random_int(-42,42)));};
+    for (int i=0, i<1000, i++) 
+        {input.push_back(MyBlib(i, random_int(-42,42)));};
 
     //execution here, ca 10us per datapoint
     auto output = my_algo.Process(input);
