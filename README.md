@@ -4,6 +4,10 @@ TDBSCAN: Temporal Density-Based Spatial Clustering for Applications with Noise
 
 TDBScan is a portable algorithm that allows the identification of clusters of causally connected blibs in a sea of other quasi-randomly occurring blibs, commonly referred to as noise.
 
+These two videos (youtube) demonstrate the application of the algorithm to real live data:
+ * [Raw detector readout - no treatment](https://youtu.be/Kxfi-zDacxI)
+ * [Raw detector readout, visually emph. clusters](https://youtu.be/8dxrlA95h_4)
+
 The algorithm is implemented in Cpp which allows it to run fast: the execution time is in the order of micro seconds per data point.
 
 # Documentation
