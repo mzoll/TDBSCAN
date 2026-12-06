@@ -64,11 +64,7 @@ public: //typedefs: some internal definitions and shorthands
     Time_t emergenceTimeWindow;
     /// PARAM: Time span within which the multiplicity requirement must be met
     Time_t multiplicityTimeWindow;
-    // /// PARAM: Connect all hits on same DOM up to this time limit after the initial hit regardlessly; deactivate by NAN
-    // Time_t acceptTimeWindow;
-    // /// PARAM: Reject all hits on same DOM from to this time limit after the initial hit regardlessly; deactivate by INF
-    // Time_t rejectTimeWindow;
-    // /// PARAM: number of overlapping !DOMs! required for (partial)subevents to be merged into a super set
+    // /// PARAM: number of overlapping blibs required for (partial)subevents to be merged into a super set
     // unsigned int mergeOverlap;
     /// PARAM: ratio of overlapping blibs required for (partial)subevents to be merged into a super set
     ZeroOne earlyMergeMultiplicityRatio{1.}; //needs within [0. ... 1.]
