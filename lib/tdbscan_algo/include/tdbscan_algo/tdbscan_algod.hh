@@ -228,7 +228,17 @@ void TDBScan_AlgoD<tBlib>::NextBlib(const tBlib &b) {
       LOG_TRACE("Adding Blib to emerging Cluster");
       ec_iter->insertBlib(b);
 
-      if (ec_iter->count() == params_.multiplicity) {
+      //count the multiplicity
+      unsigned int mult = ec_iter->count();
+      if (! params_.multiplicityCountIdentical) {
+        //special treatment if individual Ordinated should count only once
+        std::set<Ordinate_t> indiv_ord;
+        for (const auto& cb: ec_iter->blibs_)
+          indiv_ord.insert(cb.getOrdinate());
+        mult = indiv_ord.size();
+      }
+
+      if (mult == params_.multiplicity) {
         LOG_TRACE("Promote one emerging cluster!");
         _newly_established_clusters.push_back(*ec_iter);
         ec_iter = emerging_clusters_.erase(ec_iter);
