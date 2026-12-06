@@ -362,6 +362,12 @@ bool TDBScan_AlgoD<tBlib>::IsConnected_Emergence(
   LOG_DEBUG("Entering TryInsertHit_Emergence()");
   //all blibs in the emerging Cluster must connect
 
+  static bool _same_ord_treatment =
+      params_.acceptAfterFirstTimeWindow != 0 &&
+      params_.rejectAfterFirstTimeWindow != 0 &&
+      params_.acceptAfterLastTimeWindow != 0 &&
+      params_.rejectAfterLastTimeWindow != 0;
+
   std::set<tBlib> same_ord_blibs;
 
   for (const auto &cb: c.blibs_) {
@@ -371,7 +377,7 @@ bool TDBScan_AlgoD<tBlib>::IsConnected_Emergence(
       return false;
     }
 
-    if (cb.getOrdinate() == b.getOrdinate()) {
+    if (_same_ord_treatment and cb.getOrdinate() == b.getOrdinate()) {
       //special treatment when coinciding on the same Ordinate
       same_ord_blibs.insert(cb);
       continue;
@@ -436,22 +442,50 @@ bool TDBScan_AlgoD<tBlib>::IsConnected_Established(
    * the clustered and is added to it
    */
 
+  static bool _same_ord_treatment =
+      params_.acceptAfterFirstTimeWindow != 0 &&
+      params_.rejectAfterFirstTimeWindow != 0 &&
+      params_.acceptAfterLastTimeWindow != 0 &&
+      params_.rejectAfterLastTimeWindow != 0;
+
+
   auto _result = false;
 
-  unsigned int found_evidence = 0;
-  auto cb_riter = c.blibs_.crbegin();
-  while (cb_riter != c.blibs_.crend()) {
-    if (cb_riter->timeTo(b) >= params_.multiplicityTimeWindow) {
-      /// we are past the timeframe;
-      break;
+  if (params_.multiplicityCountIdentical) {
+    // all connected Blibs count as one for the multiplicity
+    unsigned int found_evidence = 0;
+    auto cb_riter = c.blibs_.crbegin();
+    while (cb_riter != c.blibs_.crend()) {
+      if (cb_riter->timeTo(b) >= params_.multiplicityTimeWindow) {
+        /// we are past the timeframe;
+        if (! _same_ord_treatment)
+          break;
+        else {
+
+          /// TODO: lengthy treatment
+        }
+      }
+      found_evidence += CausallyConnected(*cb_riter, b);
+      if (found_evidence >= params_.multiplicity) {
+        _result = true;
+        break;
+      }
+      ++cb_riter;
     }
-    found_evidence += CausallyConnected(*cb_riter, b);
-    if (found_evidence >= params_.multiplicity) {
-      _result = true;
-      break;
-    }
-    ++cb_riter;
   }
+  else {
+    //only each different Ordinate Counts
+
+
+
+  }
+
+
+
+
+
+
+
 
   if (_result) {
     LOG_DEBUG("Sufficient Multiplicity in causal overlap");
