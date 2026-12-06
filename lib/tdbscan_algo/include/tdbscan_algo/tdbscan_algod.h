@@ -41,7 +41,7 @@ public: //shorthands for types
 public: //typedefs: some internal definitions and shorthands
   //  SET_LOGGER("HiveSplitter");
 
-  /// A set of parameters that steer the algorithm behaviour
+  /// A set of parameters that steer the algorithm behavior
   struct TDBScan_ParameterSet {
     /// PARAM: Required multiplicity of connected !DOMs! with any hit within the time-window for to be accepted to the cluster
     unsigned int multiplicity;
@@ -50,14 +50,16 @@ public: //typedefs: some internal definitions and shorthands
     Time_t emergenceTimeWindow;
     /// PARAM: Time span within which the multiplicity requirement must be met
     Time_t multiplicityTimeWindow;
+    /// PARAM: When considering the multiplicity, blibs on the same Ordinate (but different time) should be individually considered
+    bool multiplicityCountIdentical{false};
     /// PARAM: Connect all blibs on same Ordinate up to this time limit after the initial hit regardlessly; deactivate by setting to 0
-    Time_t acceptAfterFirstTimeWindow;
+    Time_t acceptAfterFirstTimeWindow{0};
     /// PARAM: Reject all blibs on same Ordinate from to this time limit after the initial hit regardlessly; deactivate by setting to 0
-    Time_t rejectAfterFirstTimeWindow;
+    Time_t rejectAfterFirstTimeWindow{0};
     /// PARAM: Connect all blibs on same Ordinate up to this time limit after the initial hit regardlessly; deactivate by setting to 0
-    Time_t acceptAfterLastTimeWindow;
+    Time_t acceptAfterLastTimeWindow{0};
     /// PARAM: Reject all blibs on same Ordinate from to this time limit after the initial hit regardlessly; deactivate by setting to 0
-    Time_t rejectAfterLastTimeWindow;
+    Time_t rejectAfterLastTimeWindow{0};
     // /// PARAM: number of overlapping !DOMs! required for (partial)subevents to be merged into a super set
     // unsigned int mergeOverlap;
     /// PARAM: ratio of overlapping blibs required for (partial)subevents to be merged into a super set

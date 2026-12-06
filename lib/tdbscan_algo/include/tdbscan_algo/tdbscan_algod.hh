@@ -352,17 +352,58 @@ bool TDBScan_AlgoD<tBlib>::IsConnected_Emergence(
   LOG_DEBUG("Entering TryInsertHit_Emergence()");
   //all blibs in the emerging Cluster must connect
 
+  std::set<tBlib> same_ord_blibs;
+
   for (const auto &cb: c.blibs_) {
     const auto timediff = cb.timeTo(b);
     if (timediff >= params_.emergenceTimeWindow) {
-      LOG_TRACE("Timediff past the allowed emergenceTimeWindow({}): {}", double(params_.emergenceTimeWindow),
-                double(timediff));
-      /// we are past the timeframe;
+      LOG_TRACE("Timediff past the allowed emergenceTimeWindow({}): {}", double(params_.emergenceTimeWindow), double(timediff));
       return false;
     }
-    if (not CausallyConnected(cb, b)) {
+
+    if (cb.getOrdinate() == b.getOrdinate()) {
+      //special treatment when coinciding on the same Ordinate
+      same_ord_blibs.insert(cb);
+      continue;
+    }
+
+    if (! CausallyConnected(cb, b)) {
       LOG_TRACE("Blibs not causally connected: {} {}", cb, b);
       return false;
+    }
+  }
+
+  if (same_ord_blibs.count()) {
+    //special treatment when coinciding on the same Ordinate
+    const auto& first_cb =  *(same_ord_blibs.cbegin());
+    const auto timediff_first = first_cb.timeTo(b);
+    if (params_.rejectAfterFirstTimeWindow != 0 && timediff_first<=params_.rejectAfterFirstTimeWindow) {
+      LOG_TRACE("Blib on same Ordinate rejected by last-reject criterion: {}, {}", first_cb, b);
+      return false;
+    }
+    if (params_.acceptAfterFirstTimeWindow != 0 && timediff_first<=params_.acceptAfterFirstTimeWindow) {
+      LOG_TRACE("Blibs on same Ordinate accepted by last-accept criterion: {}, {}", first_cb, b);
+      return true;
+    }
+
+    const auto& last_cb =  *(same_ord_blibs.cend());
+    const auto timediff_last = last_cb.timeTo(b);
+    if (params_.rejectAfterLastTimeWindow != 0 && timediff_first<=params_.rejectAfterLastTimeWindow) {
+      LOG_TRACE("Blib on same Ordinate rejected by last-reject criterion: {}, {}", last_cb, b);
+      return false;
+    }
+    if (params_.acceptAfterLastTimeWindow != 0 && timediff_first<=params_.acceptAfterLastTimeWindow) {
+      LOG_TRACE("Blibs on same Ordinate accepted by last-accept criterion: {}, {}", last_cb, b);
+      return true;
+    }
+
+    //no quick decision; need to test all causal connections explicitly
+    for (const auto &cb: c.blibs_) {
+      const auto timediff = cb.timeTo(b);
+      if (! CausallyConnected(cb, b)) {
+        LOG_TRACE("Blibs not causally connected: {} {}", cb, b);
+        return false;
+      }
     }
   }
 
