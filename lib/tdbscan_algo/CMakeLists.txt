@@ -30,6 +30,8 @@ list(APPEND header_files
         #include/tdbscan_algo/tdbcluster.hh
         include/tdbscan_algo/tdbscan_algo.h
         #include/tdbscan_algo/tdbscan_algo.hh
+        include/tdbscan_algo/tdbscan_algod.h
+        #include/tdbscan_algo/tdbscan_algod.hh
         include/tdbscan_algo/tdbscan_async.h
         #include/tdbscan_algo/tdbscan_async.hh
 )
