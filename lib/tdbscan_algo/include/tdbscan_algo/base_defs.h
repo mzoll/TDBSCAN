@@ -51,7 +51,7 @@ public:
 
 /// a Mixin that can be used to indicate the discrete nature of the ordinate (which could allow optimizations)
 struct Ordinate_mixin {
-  Ordinate_mixin(bool is_discrete) : is_discrete_(is_discrete);
+  Ordinate_mixin(bool is_discrete) : is_discrete_(is_discrete) {};
   bool is_discrete_;
 };
 

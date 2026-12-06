@@ -10,19 +10,9 @@
 #include "auxilary/auxil.h"
 #include "base_defs.h"
 #include "tdbcluster.h"
+#include "tdbscan_helpers.h"
 
 namespace tdbscan {
-namespace detail {
-template<class tBlib>
-bool CausallyConnected(
-  const Connector<tBlib> &connector,
-  const tBlib &h1,
-  const tBlib &h2) {
-  if (h1.getTime() > h2.getTime())
-    return CausallyConnected(connector, h2, h1); //recursive call to enforce time-order at this point
-  return connector.eval(h1, h2);
-}
-} // namespace tdbscan::detail
 
 
 /**
@@ -111,16 +101,16 @@ public: //interface
     const TDBScan_ParameterSet &params,
     const Connector_t *connector);
 
-  /** @brief ACTION
-   * Perform the Splitting feeding it a series of Hits
+  /** @brief ACTION: Perform the Clustering
+   * Feed in a series of blibs.
    * Than call the Main-Algorithm and iterate over all the hits, try to form clusters of Hits and add Hits to them, discard them or form a new cluster.
    * When Hit-Series is exhausted and Clusters/Subevents have been found write them to the data-stream (either as separate frames or into the same frame).
    * Save the SplitCount also if that is wanted,
    * Push everything back into te pipeline.
-   * Clean-up the memory.
+   * Clean up the memory.
    * @tparam tBlibContainer any type of iterable object containing tBlibs
-   * @param inhits the hits to process
-   * @return a series of hits, which are the subevents (time-order in sequence and in hit-order)
+   * @param blibs the blibs to process
+   * @return a series of clusters of blibs
    */
   template<class tBlibContainer>
   BlibSetSequence Process(const tBlibContainer &blibs);

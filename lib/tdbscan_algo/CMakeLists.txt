@@ -1,5 +1,6 @@
 add_library(tdbscan_algo
         src/include_all.cpp
+        include/tdbscan_algo/tdbscan_helpers.h
 )
 
 target_include_directories(tdbscan_algo
@@ -29,6 +30,7 @@ list(APPEND header_files
         include/tdbscan_algo/tdbcluster.h
         #include/tdbscan_algo/tdbcluster.hh
         include/tdbscan_algo/tdbscan_algo.h
+        include/tdbscan_algo/tdbscan_helpers.h
         #include/tdbscan_algo/tdbscan_algo.hh
         include/tdbscan_algo/tdbscan_algod.h
         #include/tdbscan_algo/tdbscan_algod.hh
