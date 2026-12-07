@@ -442,28 +442,44 @@ bool TDBScan_AlgoD<tBlib>::IsConnected_Established(
    * the clustered and is added to it
    */
 
-  static bool _same_ord_treatment =
-      params_.acceptAfterFirstTimeWindow != 0 &&
-      params_.rejectAfterFirstTimeWindow != 0 &&
-      params_.acceptAfterLastTimeWindow != 0 &&
-      params_.rejectAfterLastTimeWindow != 0;
-
-
   auto _result = false;
+
+  if (params_.acceptAfterFirstTimeWindow or params_.rejectAfterFirstTimeWindow) {
+    // search the first hit, by iterating from the front
+    auto cb_iter = c.blibs_.cbegin();
+    while (cb_iter != c.blibs_.cend()) {
+      if (c.getOrdinate() == cb_iter->getOrdinate()) {
+        const auto t_diff = cb_iter->timeTo(b);
+        if (params_.acceptAfterFirstTimeWindow and t_diff<= params_.acceptAfterFirstTimeWindow)
+          return true;
+        if (params_.rejectAfterFirstTimeWindow and t_diff<= params_.rejectAfterFirstTimeWindow)
+          return false;
+      }
+    }
+  }
+  if (params_.acceptAfterLastTimeWindow or params_.rejectAfterLastTimeWindow) {
+    // search the last hit, by iterating from the back
+    auto cb_riter = c.blibs_.crbegin();
+    while (cb_riter != c.blibs_.crend()) {
+      if (c.getOrdinate() == cb_riter->getOrdinate()) {
+        const auto t_diff = cb_riter->timeTo(b);
+        if (params_.acceptAfterLastTimeWindow and t_diff<= params_.acceptAfterLastTimeWindow)
+          return true;
+        if (params_.rejectAfterLastTimeWindow and t_diff<= params_.rejectAfterLastTimeWindow)
+          return false;
+      }
+    }
+  }
 
   if (params_.multiplicityCountIdentical) {
     // all connected Blibs count as one for the multiplicity
+    // do the iteration from back and search for evidence
     unsigned int found_evidence = 0;
     auto cb_riter = c.blibs_.crbegin();
     while (cb_riter != c.blibs_.crend()) {
       if (cb_riter->timeTo(b) >= params_.multiplicityTimeWindow) {
-        /// we are past the timeframe;
-        if (! _same_ord_treatment)
-          break;
-        else {
-
-          /// TODO: lengthy treatment
-        }
+        /// the timeframe to reach the multiplicity has passed
+        break;
       }
       found_evidence += CausallyConnected(*cb_riter, b);
       if (found_evidence >= params_.multiplicity) {
@@ -473,19 +489,24 @@ bool TDBScan_AlgoD<tBlib>::IsConnected_Established(
       ++cb_riter;
     }
   }
-  else {
-    //only each different Ordinate Counts
-
-
-
+  else { // params_.multiplicityCountIdentical==false
+    //only each different Ordinate counts for the multiplicity
+    std::set<Ordinate_t> _found_evidence_ord;
+    auto cb_riter = c.blibs_.crbegin();
+    while (cb_riter != c.blibs_.crend()) {
+      if (cb_riter->timeTo(b) >= params_.multiplicityTimeWindow) {
+        /// the timeframe to reach the multiplicity has passed
+        break;
+      }
+      if (CausallyConnected(*cb_riter, b))
+        _found_evidence_ord.insert(cb_riter->getOrdinate());
+      if (_found_evidence_ord.size() >= params_.multiplicity) {
+        _result = true;
+        break;
+      }
+      ++cb_riter;
+    }
   }
-
-
-
-
-
-
-
 
   if (_result) {
     LOG_DEBUG("Sufficient Multiplicity in causal overlap");

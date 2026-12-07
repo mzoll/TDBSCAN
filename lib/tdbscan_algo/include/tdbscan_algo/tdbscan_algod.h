@@ -52,13 +52,13 @@ public: //typedefs: some internal definitions and shorthands
     Time_t multiplicityTimeWindow;
     /// PARAM: When considering the multiplicity, blibs on the same Ordinate (but different time) should be individually considered
     bool multiplicityCountIdentical{false};
-    /// PARAM: Connect all blibs on same Ordinate up to this time limit after the initial hit regardlessly; deactivate by setting to 0
+    /// PARAM: Connect all blibs on same Ordinate up to this time limit after the initial hit regardlessly; deactivate by setting to 0; needs to be pure positive value
     Time_t acceptAfterFirstTimeWindow{0};
-    /// PARAM: Reject all blibs on same Ordinate from to this time limit after the initial hit regardlessly; deactivate by setting to 0
+    /// PARAM: Reject all blibs on same Ordinate from to this time limit after the initial hit regardlessly; deactivate by setting to 0; needs to be pure positive value
     Time_t rejectAfterFirstTimeWindow{0};
-    /// PARAM: Connect all blibs on same Ordinate up to this time limit after the initial hit regardlessly; deactivate by setting to 0
+    /// PARAM: Connect all blibs on same Ordinate up to this time limit after the initial hit regardlessly; deactivate by setting to 0; needs to be pure positive value
     Time_t acceptAfterLastTimeWindow{0};
-    /// PARAM: Reject all blibs on same Ordinate from to this time limit after the initial hit regardlessly; deactivate by setting to 0
+    /// PARAM: Reject all blibs on same Ordinate from to this time limit after the initial hit regardlessly; deactivate by setting to 0; needs to be pure positive value
     Time_t rejectAfterLastTimeWindow{0};
     // /// PARAM: number of overlapping !DOMs! required for (partial)subevents to be merged into a super set
     // unsigned int mergeOverlap;
