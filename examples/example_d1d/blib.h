@@ -63,9 +63,9 @@ public:
 /// custom ostream output; nicely formats the class as a string
 inline
 std::ostream &operator<<(std::ostream &os, const DBlibWithTrace &dblib_trace) {
-  return os <<
-         DBlibWithTrace::origin_tostr(dblib_trace.origin_) << "::" <<
-         static_cast<DiscreteBlib>(dblib_trace);
+  return os << std::format("{}::{}",
+                           DBlibWithTrace::origin_tostr(dblib_trace.origin_),
+                           static_cast<DiscreteBlib>(dblib_trace));
 };
 } // namespace exd1d
 
@@ -76,9 +76,9 @@ struct std::formatter<exd1d::DBlibWithTrace> {
 
   auto format(const exd1d::DBlibWithTrace &sb, std::format_context &ctx) const {
     return std::format_to(ctx.out(), "[ord:{}, time:{}]::{}",
-                          static_cast<double>(sb.getOrdinate()),
-                          static_cast<double>(sb.getTime()),
-                          exd1d::DBlibWithTrace::origin_tostr(sb.origin_));
+        static_cast<double>(sb.getOrdinate()),
+        static_cast<double>(sb.getTime()),
+        exd1d::DBlibWithTrace::origin_tostr(sb.origin_));
   };
 };
 

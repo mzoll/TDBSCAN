@@ -43,17 +43,17 @@ public: //shorthands for types
   using CausalCluster_t = CausalCluster<tBlib>;
 
 public: //typedefs: some internal definitions and shorthands
-  //  SET_LOGGER("HiveSplitter");
+  //  SET_LOGGER("TDBScan_Algo");
 
-  /// A set of parameters that steer the algorithm behaviour
+  /// A set of parameters that steer the algorithm behavior
   struct TDBScan_ParameterSet {
-    /// PARAM: Required multiplicity of connected !DOMs! with any hit within the time-window for to be accepted to the cluster
+    /// PARAM: Required multiplicity of causally connected Blibs with any hit within the time-window for to be accepted to the cluster
     unsigned int multiplicity;
 
     /// PARAM: Time span for emerging clusters within which hits ought to be considered:: pure positive
-    Time_t emergenceTimeWindow;
+    TimeDiff_t emergenceTimeWindow;
     /// PARAM: Time span within which the multiplicity requirement must be met
-    Time_t multiplicityTimeWindow;
+    TimeDiff_t multiplicityTimeWindow;
     // /// PARAM: number of overlapping blibs required for (partial)subevents to be merged into a super set
     // unsigned int mergeOverlap;
     /// PARAM: ratio of overlapping blibs required for (partial)subevents to be merged into a super set

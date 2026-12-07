@@ -17,7 +17,7 @@ inline double rand_double() {
   return unif(re);
 }
 
-namespace ex1d {
+namespace exd1d {
 using namespace tdbscan;
 
 /* ========================= Create the scenario =======================
@@ -177,6 +177,6 @@ gernerate_blibs(const double time_duration = 50, const double width_fields = 100
   blibs.insert(_noise_blibs.cbegin(), _noise_blibs.cend());
   return blibs;
 }
-} //namespace ex1d
+} //namespace exd1d
 
 #endif //TDBSCAN__EX1D__GEN_BLIBS_H

@@ -9,7 +9,7 @@
 #include "blib.h"
 
 
-namespace ex1d {
+namespace exd1d {
 /**
  * Helper function: calculate the purity, Signal over Noise ratio, of this Blib sample
  * @param blibs the blibs to quantify
@@ -32,6 +32,6 @@ double calculate_signal_purity(const std::set<DBlibWithTrace> &blibs) {
   }
   return static_cast<double>(_signal_count) / blibs.size();
 }
-} //namespace ex1d
+} //namespace exd1d
 
 #endif //TDBSCAN__EXAMPLE1D__HELPERS_H

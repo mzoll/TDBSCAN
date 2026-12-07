@@ -9,7 +9,7 @@
 #include "tdbscan_algo/connector.h"
 #include "blib.h"
 
-namespace ex1d {
+namespace exd1d {
 using namespace tdbscan;
 // ===================== Define some Limiters ====================
 // We create two simple limiters: One to limit distance and one to Limit time between Blibs
@@ -19,17 +19,17 @@ using namespace tdbscan;
 // ========================================================
 
 /**
- * Limits the Distance within which ScalarBlibs can causally connect
+ * Limits the Distance within which DiscreteBlibs can causally connect
  */
-class DistanceLimiter_ : public ConnectorSingle<ScalarBlib> {
+class DistanceLimiter_ : public ConnectorSingle<DiscreteBlib> {
 protected:
-  ScalarBlib::Ordinate_t::Distance_t maxDist_;
+  DiscreteBlib::Ordinate_t::Distance_t maxDist_;
 
 public:
-  DistanceLimiter_(const ScalarBlib::Ordinate_t::Distance_t maxDistance)
+  DistanceLimiter_(const DiscreteBlib::Ordinate_t::Distance_t maxDistance)
   : ConnectorSingle("DistanceLimiter"), maxDist_(maxDistance) {};
 
-  [[nodiscard]] bool eval(const ScalarBlib &lhs, const ScalarBlib &rhs) const override {
+  [[nodiscard]] bool eval(const DiscreteBlib &lhs, const DiscreteBlib &rhs) const override {
     return fabs(lhs.distanceTo(rhs)) <= maxDist_;
   };
 };
@@ -50,15 +50,15 @@ public:
 /**
  * Limits the Distance within which Blibs causally connect
  */
-class TimeLimiter_ : public ConnectorSingle<ScalarBlib> {
+class TimeLimiter_ : public ConnectorSingle<DiscreteBlib> {
 private:
-  ScalarBlib::Time_t::TimeDiff_t maxTimediff_;
+  DiscreteBlib::Time_t::TimeDiff_t maxTimediff_;
 
 public:
-  TimeLimiter_(const ScalarBlib::Time_t::TimeDiff_t maxTimeDiff)
+  TimeLimiter_(const DiscreteBlib::Time_t::TimeDiff_t maxTimeDiff)
   : ConnectorSingle("TimeLimiter"), maxTimediff_(maxTimeDiff) {};
 
-  [[nodiscard]] bool eval(const ScalarBlib &lhs, const ScalarBlib &rhs) const final {
+  [[nodiscard]] bool eval(const DiscreteBlib &lhs, const DiscreteBlib &rhs) const final {
     return fabs(lhs.timeTo(rhs)) <= maxTimediff_;
   }
 };
@@ -79,7 +79,7 @@ public:
 /**
  * Assumes that hits are intrinsically caused by a source that moves with a certain inertia.
  */
-class InertiaConnector_ : public ConnectorSingle<ScalarBlib> {
+class InertiaConnector_ : public ConnectorSingle<DiscreteBlib> {
 private:
   const double inertia_;
   const double tollerance_abs_;
@@ -88,7 +88,7 @@ public:
   explicit InertiaConnector_(const double inertia, const double tollerance_abs) : ConnectorSingle("InertiaConnector"),
     inertia_(inertia), tollerance_abs_(tollerance_abs) {};
 
-  [[nodiscard]] bool eval(const ScalarBlib &lhs, const ScalarBlib &rhs) const final {
+  [[nodiscard]] bool eval(const DiscreteBlib &lhs, const DiscreteBlib &rhs) const final {
     return fabs(lhs.timeTo(rhs) * inertia_ - lhs.distanceTo(rhs)) <= tollerance_abs_;
   };
 };
@@ -98,7 +98,7 @@ class InertiaConnector : public InertiaConnector_, public ConnectorSingle<DBlibW
   InertiaConnector(const double inertia, const double tollerance_abs)
   : InertiaConnector_(inertia, tollerance_abs),
     ConnectorSingle<DBlibWithTrace>(
-    ConnectorSingle<ScalarBlib>::name_) {};
+    ConnectorSingle<DiscreteBlib>::name_) {};
 };
 
 
@@ -121,7 +121,7 @@ public:
     delete time_limiter_;
   };
 };
-} // namespace ex1d
+} // namespace exd1d
 
 
 #endif //TDBSCAN__EX1D__CONNECTORS_H

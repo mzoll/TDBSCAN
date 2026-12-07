@@ -39,7 +39,7 @@ public: //shorthands for types
   using CausalCluster_t = CausalCluster<tBlib>;
 
 public: //typedefs: some internal definitions and shorthands
-  //  SET_LOGGER("HiveSplitter");
+  //  SET_LOGGER("TDBScan_AlgoD");
 
   /// A set of parameters that steer the algorithm behavior
   struct TDBScan_ParameterSet {
@@ -47,21 +47,19 @@ public: //typedefs: some internal definitions and shorthands
     unsigned int multiplicity;
 
     /// PARAM: Time span for emerging clusters within which hits ought to be considered:: pure positive
-    Time_t emergenceTimeWindow;
+    TimeDiff_t emergenceTimeWindow;
     /// PARAM: Time span within which the multiplicity requirement must be met
-    Time_t multiplicityTimeWindow;
+    TimeDiff_t multiplicityTimeWindow;
     /// PARAM: When considering the multiplicity, blibs on the same Ordinate (but different time) should be individually considered
     bool multiplicityCountIdentical{false};
     /// PARAM: Connect all blibs on same Ordinate up to this time limit after the initial hit regardlessly; deactivate by setting to 0; needs to be pure positive value
-    Time_t acceptAfterFirstTimeWindow{0};
+    TimeDiff_t acceptAfterFirstTimeWindow{0};
     /// PARAM: Reject all blibs on same Ordinate from to this time limit after the initial hit regardlessly; deactivate by setting to 0; needs to be pure positive value
-    Time_t rejectAfterFirstTimeWindow{0};
+    TimeDiff_t rejectAfterFirstTimeWindow{0};
     /// PARAM: Connect all blibs on same Ordinate up to this time limit after the initial hit regardlessly; deactivate by setting to 0; needs to be pure positive value
-    Time_t acceptAfterLastTimeWindow{0};
+    TimeDiff_t acceptAfterLastTimeWindow{0};
     /// PARAM: Reject all blibs on same Ordinate from to this time limit after the initial hit regardlessly; deactivate by setting to 0; needs to be pure positive value
-    Time_t rejectAfterLastTimeWindow{0};
-    // /// PARAM: number of overlapping !DOMs! required for (partial)subevents to be merged into a super set
-    // unsigned int mergeOverlap;
+    TimeDiff_t rejectAfterLastTimeWindow{0};
     /// PARAM: ratio of overlapping blibs required for (partial)subevents to be merged into a super set
     ZeroOne earlyMergeMultiplicityRatio{1.}; //needs within [0. ... 1.]
     /// PARAM: number of overlapping blibs required for (partial)subevents to be merged into a super set

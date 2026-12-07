@@ -7,31 +7,36 @@
 #include "gen_blibs.h"
 #include "helpers.h"
 
-#include "tdbscan_algo/tdbscan_algo.h"
+#include "tdbscan_algo/tdbscan_algod.h"
 #include "external/common_clib/stopwatch.h"
 
 using namespace std;
 using namespace tdbscan;
 using namespace common_clib;
-using namespace ex1d;
+using namespace exd1d;
 
 
 /* ============================ Constructing the TDBscan algorithm instance ==================
  * the main algorithm is constructed by creating instances of the limiters defined in the previous set,
  * and providing a set of Algorithm parameters
  */
-TDBScan_Algo<DBlibWithTrace> construct_algo(const double distance_lim, const double time_lim) {
+TDBScan_AlgoD<DBlibWithTrace> construct_algo(const double distance_lim, const double time_lim) {
   auto limcon = new LimitingConnector(distance_lim, time_lim);
 
-  TDBScan_Algo<DBlibWithTrace>::TDBScan_ParameterSet params;
+  TDBScan_AlgoD<DBlibWithTrace>::TDBScan_ParameterSet params;
 
   params.multiplicity = 4;
   params.multiplicityTimeWindow = 2.; //internally converted into DBlibWithTrace<..., tTime>::tTime::Time_t
+  params.multiplicityCountIdentical = false;
+  params.acceptAfterFirstTimeWindow = 0;
+  params.rejectAfterFirstTimeWindow = 0;
+  params.acceptAfterLastTimeWindow = 0;
+  params.rejectAfterLastTimeWindow = 0;
   params.emergenceTimeWindow = 2.; //internally converted into DBlibWithTrace<..., tTime>::tTime::Time_t
   params.earlyMergeMultiplicityRatio = 1.; //ZeroOne: it's a ratio
   params.lateMergeOverlapRatio = 1.; //ZeroOne: it's a ratio
 
-  return TDBScan_Algo(params, limcon);
+  return TDBScan_AlgoD(params, limcon);
 }
 
 

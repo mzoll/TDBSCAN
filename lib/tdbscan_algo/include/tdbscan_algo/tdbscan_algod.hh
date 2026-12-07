@@ -49,13 +49,13 @@ TDBScan_AlgoD<tBlib>::TDBScan_AlgoD(
     LOG_FATAL("Multiplicity should be greater than zero");
   if (params_.multiplicityTimeWindow <= 0.0)
     LOG_FATAL("TimeWindow should be greater than zero");
-  if (params_.acceptAfterFirstTimeWindow<0.0)
+  if (params_.acceptAfterFirstTimeWindow < TimeDiff_t{0.})
     LOG_FATAL("AcceptTimeWindow cannot be negative");
-  if (params_.rejectAfterFirstTimeWindow<0.0)
+  if (params_.rejectAfterFirstTimeWindow < TimeDiff_t{0.})
     LOG_FATAL("RejectTimeWindow cannot be negative");
-  if (params_.acceptAfterLastTimeWindow<0.0)
+  if (params_.acceptAfterLastTimeWindow < TimeDiff_t{0.})
     LOG_FATAL("AcceptTimeWindow cannot be negative");
-  if (params_.rejectAfterLastTimeWindow<0.0)
+  if (params_.rejectAfterLastTimeWindow < TimeDiff_t{0.})
     LOG_FATAL("RejectTimeWindow cannot be negative");
 
   // if (params_.mergeOverlap==0)

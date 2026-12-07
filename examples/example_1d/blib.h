@@ -63,9 +63,9 @@ public:
 /// custom ostream output; nicely formats the class as a string
 inline
 std::ostream &operator<<(std::ostream &os, const SBlibWithTrace &sblib_trace) {
-  return os <<
-         SBlibWithTrace::origin_tostr(sblib_trace.origin_) << "::" <<
-         static_cast<ScalarBlib>(sblib_trace);
+  return os << std::format("{}::{}",
+                           SBlibWithTrace::origin_tostr(sblib_trace.origin_),
+                           static_cast<ScalarBlib>(sblib_trace));
 };
 } // namespace ex1d
 
