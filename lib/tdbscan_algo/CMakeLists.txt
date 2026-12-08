@@ -29,8 +29,8 @@ list(APPEND header_files
         #include/tdbscan_algo/connector.hh
         include/tdbscan_algo/tdbcluster.h
         #include/tdbscan_algo/tdbcluster.hh
-        include/tdbscan_algo/tdbscan_algo.h
         include/tdbscan_algo/tdbscan_helpers.h
+        include/tdbscan_algo/tdbscan_algo.h
         #include/tdbscan_algo/tdbscan_algo.hh
         include/tdbscan_algo/tdbscan_algod.h
         #include/tdbscan_algo/tdbscan_algod.hh
@@ -40,10 +40,9 @@ list(APPEND header_files
 
 
 list(APPEND src_files
-        #src/include_all.cpp
+        src/include_all.cpp
         src/external/common_clib/Semaphore.cpp
 )
-
 
 target_sources(tdbscan_algo
        PUBLIC

@@ -17,6 +17,14 @@ enable_testing()
 
 include(GoogleTest)
 
+add_executable(test_aux
+        tdbscan_algo/test_aux.cpp
+)
+target_link_libraries(test_aux
+        PRIVATE tdbscan_algo
+        GTest::gtest_main
+)
+#-----------------------------
 add_executable(test_common_defs
         tdbscan_algo/test_common_defs.cpp
 )
@@ -32,14 +40,7 @@ target_link_libraries(test_common_blibs
         PRIVATE tdbscan_algo
         GTest::gtest_main
 )
-#-----------------------------
-add_executable(test_aux
-        tdbscan_algo/test_aux.cpp
-)
-target_link_libraries(test_aux
-        PRIVATE tdbscan_algo
-        GTest::gtest_main
-)
+
 #-----------------------------
 add_executable(test_connector
         tdbscan_algo/test_connector.cpp
@@ -65,6 +66,14 @@ target_link_libraries(test_tdbscan_algo
         PRIVATE tdbscan_algo
         GTest::gtest_main
 )
+#-----------------------------
+add_executable(test_tdbscan_algod
+        tdbscan_algo/test_tdbscan_algod.cpp
+)
+target_link_libraries(test_tdbscan_algod
+        PRIVATE tdbscan_algo
+        GTest::gtest_main
+)
 
 #-----------------------------
 add_executable(test_tdbscan_async
@@ -76,11 +85,13 @@ target_link_libraries(test_tdbscan_async
 )
 
 
+gtest_discover_tests(test_aux)
 gtest_discover_tests(test_common_defs)
 gtest_discover_tests(test_common_blibs)
 gtest_discover_tests(test_connector)
 gtest_discover_tests(test_tdbcluster)
 gtest_discover_tests(test_tdbscan_algo)
+gtest_discover_tests(test_tdbscan_algod)
 gtest_discover_tests(test_tdbscan_async)
 
 add_subdirectory(common_clib)
