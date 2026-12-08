@@ -17,7 +17,7 @@ bool
 ScalarTime_t::operator==(const ScalarTime_t &rhs) const { return value_ == rhs.value_; };
 
 ScalarTime_t::TimeDiff_t
-ScalarTime_t::operator-(const ScalarTime_t &rhs) const { return value_ - rhs.value_; };
+ScalarTime_t::operator-(const TimeDiff_t &rhs) const { return value_ - rhs; };
 
 //implicit conversion operator for shorthand
 inline ScalarTime_t::operator double() const { return value_; }
@@ -29,7 +29,7 @@ ScalarTime_t::operator=(const double rhs) {
   return *this;
 };
 
-inline std::ostream &operator<<(std::ostream &os, const tdbscan::ScalarTime_t &st) {
+inline std::ostream &operator<<(std::ostream &os, const ScalarTime_t &st) {
   return os << std::format("ScalarTime({})", static_cast<double>(st));
 };
 };  // namespace tdbscan
@@ -45,9 +45,7 @@ struct std::formatter<tdbscan::ScalarTime_t> {
 };
 
 
-// ========================= Ordinate1d =======================
-
-
+// ========================= Position1d =======================
 namespace tdbscan {
 
 template<class t_base, class t_dist>
@@ -95,23 +93,32 @@ struct std::formatter<tdbscan::Position1d<t_base, t_dist> > {
   };
 };
 
-
-// --- ContPos1d
+// ========================= ContPos1d =======================
 namespace tdbscan{
-inline std::ostream &operator<<(std::ostream &os, const tdbscan::ContPos1d &p1d) {
+inline std::ostream &operator<<(std::ostream &os, const ContPos1d &p1d) {
   return os << std::format("ContPos1d({})", p1d.value_);
 };
 } //namespace tdbscan
 
 template<>
 struct std::formatter<tdbscan::ContPos1d> : public std::formatter<tdbscan::Position1d<double, double> > {
-//  auto format(const tdbscan::ContPos1d &p1d, std::format_context &ctx) const {
-//    return std::formatter<tdbscan::Position1d<double, double> >::format(p1d, ctx);
-//  };
+  //just delegate
+};
+
+// ========================= DiscretePos1d =======================
+namespace tdbscan{
+inline std::ostream &operator<<(std::ostream &os, const DiscretePos1d &p1d) {
+  return os << std::format("DiscretePos1d({})", p1d.value_);
+};
+} //namespace tdbscan
+
+template<>
+struct std::formatter<tdbscan::DiscretePos1d> : public std::formatter<tdbscan::Position1d<double, double> > {
+  //just delegate
 };
 
 
-// ========================= Ordinate3d =======================
+// ========================= Position3d =======================
 
 namespace tdbscan {
 
@@ -156,16 +163,26 @@ struct std::formatter<tdbscan::Position3d<t_base, t_dist> > {
 
 // --- ContPos3d
 namespace tdbscan{
-inline std::ostream &operator<<(std::ostream &os, const tdbscan::ContPos3d &p3d) {
-  return os << std::format("ContPos1d(x:{}, y:{}, z:{})", p3d.xord, p3d.yord, p3d.zord);
+inline std::ostream &operator<<(std::ostream &os, const ContPos3d &p3d) {
+  return os << std::format("ContPos3d(x:{}, y:{}, z:{})", p3d.xord, p3d.yord, p3d.zord);
 };
 } //namespace tdbscan
 
 template<>
 struct std::formatter<tdbscan::ContPos3d>  : public std::formatter<tdbscan::Position3d<double, double> > {
-  //  auto format(const tdbscan::ContPos3d &p3d, std::format_context &ctx) const {
-  //    return std::formatter<tdbscan::Position3d<double, double> >::format(p3d, ctx);
-  //  };
+  //just delegate
+};
+
+// --- DiscretePos3d
+namespace tdbscan{
+inline std::ostream &operator<<(std::ostream &os, const DiscretePos3d &p3d) {
+  return os << std::format("DiscretePos3d(x:{}, y:{}, z:{})", p3d.xord, p3d.yord, p3d.zord);
+};
+} //namespace tdbscan
+
+template<>
+struct std::formatter<tdbscan::DiscretePos3d>  : public std::formatter<tdbscan::Position3d<double, double> > {
+  //just delegate
 };
 
 #endif //TDBSCAN__COMMON_DEFS_HH

@@ -38,7 +38,7 @@ public:
 
   inline
   TimeDiff_t
-  operator-(const ScalarTime_t &rhs) const;
+  operator-(const ScalarTime_t::TimeDiff_t &rhs) const;
 
   //implicit conversion operator for shorthand
   operator double() const;
@@ -55,7 +55,7 @@ private:
 };
 
 
-// ========================= ORDINATE1d =======================
+// ========================= Position1d =======================
 
 /** make a typedef for an Ordinate that has ONE component
 * @tparam t_base the type of the component
@@ -110,10 +110,11 @@ private:
 * An Ordinate with a single continuous component
 */
 class ContPos1d final : public Position1d<double, double>, public ContOrdinate {
-  friend
-  std::ostream &operator<<(std::ostream &os, const ContPos1d &p1d);
 public:
   ContPos1d(const double value) : Position1d(value) {};
+private:
+  friend
+  std::ostream &operator<<(std::ostream &os, const ContPos1d &p1d);
 };
 
 
@@ -121,13 +122,14 @@ public:
 * An Ordinate with a single discrete component
 */
 class DiscretePos1d final : public Position1d<int, int>, public DiscreteOrdinate {
-  friend
-  std::ostream &operator<<(std::ostream &os, const ContPos1d &p1d);
 public:
   DiscretePos1d(const int value) : Position1d(value) {};
+private:
+  friend
+  std::ostream &operator<<(std::ostream &os, const DiscretePos1d &p1d);
 };
 
-// =================== Ordinate3d =====================
+// =================== Position3d =====================
 
 /** make a typedef for an Ordinate that has THREE component
  *
@@ -189,7 +191,7 @@ public:
 */
 class DiscretePos3d final : public Position3d<int, int>, public DiscreteOrdinate {
   friend
-  std::ostream &operator<<(std::ostream &os, const ContPos3d &p3d);
+  std::ostream &operator<<(std::ostream &os, const DiscretePos3d &p3d);
 public:
   DiscretePos3d(const int xord, const int yord, const int zord) : Position3d(xord, yord, zord) {};
 };

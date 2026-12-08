@@ -389,7 +389,7 @@ bool TDBScan_AlgoD<tBlib>::IsConnected_Emergence(
     }
   }
 
-  if (same_ord_blibs.count()) {
+  if (same_ord_blibs.size()) {
     //special treatment when coinciding on the same Ordinate
     const auto& first_cb =  *(same_ord_blibs.cbegin());
     const auto timediff_first = first_cb.timeTo(b);
@@ -448,7 +448,7 @@ bool TDBScan_AlgoD<tBlib>::IsConnected_Established(
     // search the first hit, by iterating from the front
     auto cb_iter = c.blibs_.cbegin();
     while (cb_iter != c.blibs_.cend()) {
-      if (c.getOrdinate() == cb_iter->getOrdinate()) {
+      if (b.getOrdinate() == cb_iter->getOrdinate()) {
         const auto t_diff = cb_iter->timeTo(b);
         if (params_.acceptAfterFirstTimeWindow and t_diff<= params_.acceptAfterFirstTimeWindow)
           return true;
@@ -461,7 +461,7 @@ bool TDBScan_AlgoD<tBlib>::IsConnected_Established(
     // search the last hit, by iterating from the back
     auto cb_riter = c.blibs_.crbegin();
     while (cb_riter != c.blibs_.crend()) {
-      if (c.getOrdinate() == cb_riter->getOrdinate()) {
+      if (b.getOrdinate() == cb_riter->getOrdinate()) {
         const auto t_diff = cb_riter->timeTo(b);
         if (params_.acceptAfterLastTimeWindow and t_diff<= params_.acceptAfterLastTimeWindow)
           return true;
