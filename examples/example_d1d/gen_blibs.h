@@ -97,7 +97,7 @@ generate_moving_box(
 
 /**
  * generate blibs from a box that makes random appears at random positions
- * @note number of realised appearances might not be the number requested. But is guarantied in the limit of great numbers.
+ * @note number of realized appearances might not be the number requested. But is guarantied in the limit of great numbers.
  *
  * example: box_size: 4, brightness: 0.5, time_duration 5, field_size 20
  * --xxoo-------------------

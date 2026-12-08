@@ -29,7 +29,15 @@ public:
 };
 
 
-/// forward declare of Positional value Prototype
+/** forward declare a Ordinate Interface
+ *
+ * An Ordinate type needs to declare:
+ *   * a type to measure distance in the comparison between to Ordinates
+ *   * an identity comparison
+ *   * a lesser-operator (<), so that objects can be ordered
+ *   * a 'distance' function, usually denoted by the (-)-operator
+ *   * a 'magnitude' function, which typically is the absolute distance to the origin
+ */
 class Ordinate_t {
 public:
   /// this needs to be defined by the Final Class!
@@ -57,7 +65,7 @@ struct Ordinate_mixin {
 
 /**
  * Mixin for continuous Ordinates
- * An Ordinate is continuous if *any* of its components is continuous.
+ * An Ordinate is continuous if *any* of its components are continuous.
  */
 struct ContOrdinate : Ordinate_mixin {
   ContOrdinate() : Ordinate_mixin(false) {};
@@ -65,12 +73,11 @@ struct ContOrdinate : Ordinate_mixin {
 
 /**
  * Mixin for discrete Ordinates
- * An Ordinate is discrete if *all* of its components is discrete.
+ * An Ordinate is discrete if *all* of its components are discrete.
  */
 struct DiscreteOrdinate : Ordinate_mixin {
   DiscreteOrdinate() : Ordinate_mixin(true) {};
 };
-}
-
+} // namespace tdbscan
 
 #endif //TDBSCAN_BASE_DEFS_H

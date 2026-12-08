@@ -22,7 +22,8 @@ public: //shorthands for types
 
   using Time_t = typename tBlib::Time_t;
   using TimeDiff_t = typename tBlib::Time_t::TimeDiff_t;
-  using Distance_t = typename tBlib::Ordinate_t::Distance_t;
+  using Ord_t = typename tBlib::Ordinate_t;
+  using OrdDist_t = typename tBlib::Ordinate_t::Distance_t;
 
   /// A set of hits, time-order is enforced automatically
   using BlibSet = std::set<tBlib>;

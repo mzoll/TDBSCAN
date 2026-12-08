@@ -232,7 +232,7 @@ void TDBScan_AlgoD<tBlib>::NextBlib(const tBlib &b) {
       unsigned int mult = ec_iter->count();
       if (! params_.multiplicityCountIdentical) {
         //special treatment if individual Ordinated should count only once
-        std::set<Ordinate_t> indiv_ord;
+        std::set<Ord_t> indiv_ord;
         for (const auto& cb: ec_iter->blibs_)
           indiv_ord.insert(cb.getOrdinate());
         mult = indiv_ord.size();
@@ -491,7 +491,7 @@ bool TDBScan_AlgoD<tBlib>::IsConnected_Established(
   }
   else { // params_.multiplicityCountIdentical==false
     //only each different Ordinate counts for the multiplicity
-    std::set<Ordinate_t> _found_evidence_ord;
+    std::set<Ord_t> _found_evidence_ord;
     auto cb_riter = c.blibs_.crbegin();
     while (cb_riter != c.blibs_.crend()) {
       if (cb_riter->timeTo(b) >= params_.multiplicityTimeWindow) {
